@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>O Rio que Mudou de Caminho — Livro Infantil Interativo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:ital,wght@0,500;0,700;0,800;1,600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #f3ead8;
+      --paper: #fdf8ee;
+      --paper-card: #fffdf8;
+      --border-soft: #e4d2b4;
+      --green-dark: #1b4332;
+      --green-mid: #2d6a4f;
+      --amber-dark: #8c4a08;
+      --amber-bg: #fff3cd;
+      --amber-border: #e9a825;
+      --text-main: #1f1d1a;
+      --text-muted: #7a6f5d;
+      --shadow: 0 18px 45px rgba(42, 31, 14, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: radial-gradient(circle at top, #f9f3e6 0%, var(--bg-page) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px 20px;
+    }
+
+    /* Barra Superior */
+    .topbar {
+      width: 100%;
+      max-width: 1120px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      background: rgba(255, 253, 248, 0.92);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      background: var(--green-dark);
+      color: #fff;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.85rem;
+      padding: 5px 11px;
+      border-radius: 999px;
+      letter-spacing: 0.3px;
+    }
+
+    .brand-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.05rem;
+      color: var(--green-dark);
+      font-weight: 600;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-tool {
+      border: 1.5px solid var(--border-soft);
+      background: var(--paper-card);
+      color: var(--text-main);
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 7px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+
+    .btn-tool:hover {
+      border-color: var(--amber-border);
+      background: #fff9eb;
+      transform: translateY(-1px);
+    }
+
+    .btn-tool.active {
+      background: var(--green-dark);
+      border-color: var(--green-dark);
+      color: #fff;
+    }
+
+    .btn-tool.audio-playing {
+      background: var(--amber-border);
+      border-color: #c8870b;
+      color: #1f1d1a;
+      animation: pulseGlow 1.6s infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(233, 168, 37, 0.45); }
+      50% { box-shadow: 0 0 0 8px rgba(233, 168, 37, 0); }
+    }
+
+    /* Palco Principal do Livro */
+    .book-stage {
+      width: 100%;
+      max-width: 1120px;
+      margin: 14px auto;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .book-spread {
+      width: 100%;
+      min-height: 540px;
+      background: var(--paper);
+      border: 2px solid var(--border-soft);
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      overflow: hidden;
+      position: relative;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .book-spread.flip-anim {
+      opacity: 0.45;
+      transform: scale(0.992);
+    }
+
+    /* Linha central de lombada */
+    .book-spread::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 24px;
+      transform: translateX(-50%);
+      background: linear-gradient(
+        to right,
+        rgba(0, 0, 0, 0) 0%,
+        rgba(46, 33, 14, 0.08) 50%,
+        rgba(0, 0, 0, 0) 100%
+      );
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* Alternância de lado */
+    .book-spread.img-right .art-panel {
+      order: 2;
+    }
+    .book-spread.img-right .text-panel {
+      order: 1;
+    }
+
+    /* Painel da Ilustração 1:1 */
+    .art-panel {
+      position: relative;
+      background: #e9dec7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      aspect-ratio: 1 / 1;
+      width: 100%;
+      max-height: 560px;
+      align-self: center;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .art-panel img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.45s ease;
+    }
+
+    .art-panel:hover img {
+      transform: scale(1.018);
+    }
+
+    /* Fallback caso a imagem ainda não exista na pasta */
+    .img-fallback {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 28px;
+      background: linear-gradient(145deg, #f6ebd5 0%, #e7d5b3 100%);
+      color: var(--green-dark);
+      gap: 10px;
+    }
+
+    .img-fallback code {
+      background: rgba(255, 255, 255, 0.85);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: var(--amber-dark);
+      border: 1px solid var(--amber-border);
+    }
+
+    /* Dica tátil sobre a ilustração */
+    .tap-hint {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      background: rgba(27, 67, 50, 0.88);
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      backdrop-filter: blur(4px);
+      z-index: 4;
+      pointer-events: none;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+    }
+
+    /* Partículas mágicas de seiva dourada */
+    .sparkle {
+      position: fixed;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fffbe0 0%, #ffbe2e 60%, rgba(255, 190, 46, 0) 100%);
+      pointer-events: none;
+      z-index: 999;
+      animation: floatSparkle 1.3s ease-out forwards;
+    }
+
+    @keyframes floatSparkle {
+      0% { transform: translate(-50%, -50%) scale(0.4); opacity: 1; }
+      100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.5); opacity: 0; }
+    }
+
+    /* Painel de Leitura Infantil */
+    .text-panel {
+      padding: 34px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--paper);
+      position: relative;
+    }
+
+    .ato-tag {
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 1.1px;
+      color: var(--green-mid);
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .story-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 18px;
+    }
+
+    .story-text {
+      font-size: 1.48rem;
+      line-height: 1.55;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .story-text p + p {
+      margin-top: 16px;
+    }
+
+    .story-dialogue {
+      color: var(--green-dark);
+      padding-left: 14px;
+      border-left: 4px solid var(--amber-border);
+    }
+
+    /* Modo Caixa Alta (Letra Bastão para Alfabetização 4-5 anos) */
+    body.uppercase-mode .story-text,
+    body.uppercase-mode .seiva-card,
+    body.uppercase-mode .cover-title,
+    body.uppercase-mode .cover-sub {
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    /* Placa de Seiva Dourada (Páginas 14 e 15) */
+    .seiva-card {
+      background: linear-gradient(135deg, #fff8dc 0%, var(--amber-bg) 100%);
+      border: 2.5px solid var(--amber-border);
+      border-radius: 20px;
+      padding: 20px 22px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.38rem;
+      line-height: 1.45;
+      font-weight: 600;
+      color: var(--amber-dark);
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(233, 168, 37, 0.22);
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .seiva-card:hover {
+      transform: scale(1.02);
+      box-shadow: 0 10px 26px rgba(233, 168, 37, 0.35);
+    }
+
+    /* Capa Especial */
+    .cover-box {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .cover-kicker {
+      background: var(--amber-bg);
+      color: var(--amber-dark);
+      border: 1.5px solid var(--amber-border);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+    }
+
+    .cover-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 2.35rem;
+      line-height: 1.15;
+      color: var(--green-dark);
+      font-weight: 700;
+    }
+
+    .cover-sub {
+      font-size: 1.18rem;
+      line-height: 1.5;
+      color: var(--text-muted);
+      font-weight: 700;
+      max-width: 380px;
+    }
+
+    .btn-start {
+      margin-top: 8px;
+      background: var(--green-dark);
+      color: #fff;
+      border: none;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.2rem;
+      padding: 13px 28px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(27, 67, 50, 0.28);
+      transition: all 0.2s ease;
+    }
+
+    .btn-start:hover {
+      background: var(--green-mid);
+      transform: translateY(-2px);
+    }
+
+    .page-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border-soft);
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    /* Navegação Inferior */
+    .navbar {
+      width: 100%;
+      max-width: 1120px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .nav-btn {
+      background: var(--paper-card);
+      border: 2px solid var(--border-soft);
+      color: var(--green-dark);
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.05rem;
+      padding: 10px 22px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      transition: all 0.18s ease;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      background: var(--green-dark);
+      border-color: var(--green-dark);
+      color: #fff;
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    .progress-wrap {
+      flex: 1;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #e4d5ba;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--green-mid), var(--amber-border));
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .progress-label {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    /* Responsivo para Tablets e Celulares */
+    @media (max-width: 860px) {
+      .book-spread {
+        grid-template-columns: 1fr;
+        min-height: auto;
+      }
+      .book-spread::after {
+        display: none;
+      }
+      .book-spread.img-right .art-panel,
+      .book-spread.img-right .text-panel {
+        order: unset;
+      }
+      .art-panel {
+        max-height: none;
+      }
+      .text-panel {
+        padding: 24px 22px;
+      }
+      .story-text {
+        font-size: 1.25rem;
+      }
+      .cover-title {
+        font-size: 1.85rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Barra de Controles -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">Livro Interativo</span>
+      <span class="brand-title">O Rio que Mudou de Caminho</span>
+    </div>
+
+    <div class="controls">
+      <button type="button" id="btnAudio" class="btn-tool" onclick="toggleAudio()">
+        🔊 Ouvir Página
+      </button>
+      <button type="button" id="btnAutoPlay" class="btn-tool" onclick="toggleAutoPlay()">
+        ⏩ Leitura Contínua: OFF
+      </button>
+      <button type="button" id="btnCase" class="btn-tool" onclick="toggleUppercase()">
+        🔤 Letra Bastão (ABC)
+      </button>
+      <button type="button" id="btnAmbient" class="btn-tool" onclick="toggleAmbient()">
+        🌿 Som da Mata: OFF
+      </button>
+    </div>
+  </header>
+
+  <!-- Palco do Livro -->
+  <main class="book-stage">
+    <article id="bookSpread" class="book-spread">
+      <!-- Painel da Ilustração -->
+      <div id="artPanel" class="art-panel" onclick="handleArtInteraction(event)">
+        <img id="pageImage" src="imagens/pagina-01.jpg" alt="Ilustração da história O Rio que Mudou de Caminho" />
+        <div id="imgFallback" class="img-fallback">
+          <strong style="font-family: 'Fredoka', sans-serif; font-size: 1.2rem;">Ilustração aguardando arquivo local</strong>
+          <p>Coloque a imagem na pasta do projeto (.jpg, .jpeg, .png ou .webp):</p>
+          <code id="expectedPath">imagens/pagina-01.jpg</code>
+        </div>
+        <span id="tapHint" class="tap-hint">✨ Toque na imagem para interagir</span>
+      </div>
+
+      <!-- Painel de Texto -->
+      <div class="text-panel">
+        <div id="atoTag" class="ato-tag">ADAPTAÇÃO DA BÍBLIA CRIATIVA</div>
+        <div id="storyContent" class="story-content"></div>
+        <div class="page-footer">
+          <span id="footerLeft">Vale do Remanso</span>
+          <span id="footerRight">Capa</span>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <!-- Navegação -->
+  <footer class="navbar">
+    <button type="button" id="btnPrev" class="nav-btn" onclick="mudarPagina(-1)">⬅️ Anterior</button>
+
+    <div class="progress-wrap">
+      <div class="progress-track">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+      <span id="progressLabel" class="progress-label">Capa • 0 de 24</span>
+    </div>
+
+    <button type="button" id="btnNext" class="nav-btn" onclick="mudarPagina(1)">Próxima ➡️</button>
+  </footer>
+
+  <script>
+    const EXTENSOES_IMAGEM = ['jpg', 'jpeg', 'png', 'webp'];
+    const cacheExtensoes = {};
+
+    const LIVRO = [
+      {
+        num: 0,
+        ato: 'ADAPTAÇÃO DA BÍBLIA CRIATIVA • 4 A 8 ANOS',
+        imgBase: 'imagens/pagina-01',
+        audio: 'audios/capa.mp3',
+        ladoImg: 'ESQ',
+        rodapeEsq: 'Edição Interativa Ilustrada',
+        rodapeDir: 'Capa',
+        hint: '✨ Toque para brilhar a seiva dourada',
+        tipo: 'CAPA',
+        titulo: 'O Rio que Mudou de Caminho',
+        subtitulo: 'Uma história sobre coragem, amizade e novos caminhos.'
+      },
+      {
+        num: 1,
+        ato: 'ATO I • O VALE DO REMANSO',
+        imgBase: 'imagens/pagina-01',
+        audio: 'audios/pagina-01.mp3',
+        ladoImg: 'ESQ',
+        rodapeEsq: 'Abundância no Vale do Remanso',
+        hint: '💧 Toque para ouvir o rio correr',
+        som: 'rio',
+        paragrafos: [
+          { tipo: 'normal', texto: 'No Vale do Remanso, o Rio Cristal cantava dia e noite.' },
+          { tipo: 'normal', texto: 'Na Pedra Larga, a bicharada se reunia para beber água fresca sem pressa.' }
+        ]
+      },
+      {
+        num: 2,
+        ato: 'ATO I • O VALE DO REMANSO',
+        imgBase: 'imagens/pagina-02',
+        audio: 'audios/pagina-02.mp3',
+        ladoImg: 'DIR',
+        rodapeEsq: 'A Rotina e a Pedra Larga',
+        hint: '✨ Toque para brilhar na Pedra Larga',
+        som: 'brilho',
+        paragrafos: [
+          { tipo: 'normal', texto: 'Seu Bento descansava com sua caneca de barro.' },
+          { tipo: 'normal', texto: 'Pipa pulava de galho em galho, Zé Quati olhava o vento e o pequeno Tatuí sorria no chão.' }
+        ]
+      },
+      {
+        num: 3,
+        ato: 'ATO I • OS PRIMEIROS SINAIS',
+        imgBase: 'imagens/pagina-03',
+        audio: 'audios/pagina-03.mp3',
+        ladoImg: 'ESQ',
+        rodapeEsq: 'Os Primeiros Sinais',
+        hint: '🍃 Toque para sentir o vento da serra',
+        som: 'vento',
+        paragrafos: [
+          { tipo: 'normal', texto: 'Certo dia, o vento soprou diferente vindo da Serra Alta.' },
+          { tipo: 'dialogo', texto: '— O vento não mente: tem água nova correndo lá pra frente! — avisou Zé Quati.' }
+        ]
+      },
+      {
+        num: 4,
+        ato: 'ATO I • OS PRIMEIROS SINAIS',
+        imgBase: 'imagens/pagina-04',
+        audio: 'audios/pagina-04.mp3',
+        ladoImg: 'DIR',
+        rodapeEsq: 'A Hesitação',
+        hint: '🐚 Toque no Tatuí',
+        som: 'nhoque',
+        paragrafos: [
+          { tipo: 'dialogo', texto: '— Olhem as folhas secando! — gritou Pipa.' },
+          { tipo: 'normal', texto: 'Mas Seu Bento nem se mexeu, e Tatuí sentiu um arrepio e virou uma bolinha fechada.' }
+        ]
+      },
+      {
+        num: 5,
+        ato: 'ATO I • O LEITO SECO',
+        imgBase: 'imagens/pagina-05',
+        audio: 'audios/pagina-05.mp3',
+        ladoImg: 'ESQ',
+        rodapeEsq: 'O Choque do Leito Seco',
+        hint: '🏜️ Toque nas pedras secas',
+        som: 'vento',
+        paragrafos: [
+          { tipo: 'normal', texto: 'Na manhã seguinte, o silêncio tomou conta do vale.' },
+          { tipo: 'normal', texto: 'O Rio Cristal sumiu! Restaram apenas pedras secas e terra rachada.' }
+        ]
+      },
+      {
+        num: 6,
+        ato: 'ATO I • O LEITO SECO',
+        imgBase: 'imagens/pagina-06',
+        audio: 'audios/pagina-06.mp3',
+        ladoImg: 'DIR',
+        rodapeEsq: 'A Negação de Seu Bento',
+        hint: '🏺 Toque na caneca vazia',
+        som: 'nhoque',
+        paragrafos: [
+          { tipo: 'normal', texto: 'Seu Bento olhou para sua caneca vazia e resmungou:' },
+          { tipo: 'dialogo', texto: '— Sempre bebi água nessa pedra. Não faz sentido procurar em outro lugar!' }
+        ]
+      },
+      {
+        num: 7,
+        ato: 'ATO II • A PARTIDA IMEDIATA',
+        imgBase: 'imagens/pagina-07',
+        audio: 'audios/pagina-07.mp3',
+        ladoImg: 'ESQ',
+        rodapeEsq: 'A Partida Imediata',
+        hint: '🧭 Toque para apontar a trilha',
+        som: 'brilho',
+        paragrafos: [
+          { tipo: 'normal', texto: 'Zé Quati ajeitou o cantil de cabaça e apontou para a Mata Fechada:' },
+          { tipo: 'dialogo', texto: '— A água mudou de caminho. Vamos atrás dela!' }
+        ]
+      },
+      {
+        num: 8,
+        ato: 'ATO II • A PARTIDA IMEDIATA',
+        imgBase: 'imagens/pagina-08',
+        audio: 'audios/pagina-08.mp3',
+        ladoImg: 'DIR',
+        rodapeEsq: 'Entrando na Mata Fechada',
+        hint: '🐒 Toque para pular com a Pipa',
+        som: 'brilho',
+        paragrafos: [
+          { tipo: 'dialogo', texto: '— Se a água mudou de lugar, a gente muda o passo! — cantou Pipa.' },
+          { tipo: 'normal', texto: 'Os dois correram para a floresta sem olhar para trás.' }
+        ]
+      },
+      {
+        num: 9,
+        ato: 'ATO II • A PARALISIA NA MARGEM',
+        imgBase: 'imagens/pagina-09',
+        audio: 'audios/pagina-09.mp3',
+        ladoImg: 'ESQ',
+        rodapeEsq: 'A Paralisia de Tatuí',
+        hint: '🌲 Toque na sombra da mata',
+        som: 'vento',
+        paragrafos: [
+          { tipo: 'normal', texto: 'Tatuí ficou sozinho no leito seco.' },
+          { tipo: 'normal', texto: 'A garganta estava seca, mas a mata escura dava muito medo.' }
+        ]
+      },
+      {
+        num: 10,
+        ato: 'ATO II • A PARALISIA NA MARGEM',
+        imgBase: 'imagens/pagina-10',
+        audio: 'audios/pagina-10.mp3',
+        ladoImg: 'DIR',
+        rodapeEsq: 'A Conversa com o Medo',
+        hint: '🐚 Toque no casco fechado (Nhoque!)',
+        som: 'nhoque',
+        paragrafos: [
+          { tipo: 'normal', texto: 'Nhoque! Ele se fechou em bola dentro do casco:' },
+          { tipo: 'dialogo', texto: '— Se eu não olhar para a mata, o medo vai embora... — sussurrou.' }
+        ]
+      },
+      {
+        num: 11,
+        ato: 'ATO II • O PRIMEIRO PASSO',
+        imgBase: 'imagens/pagina-11',
+        audio: 'audios/pagina-11.mp3',
+        ladoImg: 'ESQ',
+        rodapeEsq: 'A Abertura do Casco',
+        hint: '☀️ Toque para abrir o casco devagar',
+        som: 'brilho',
+        paragrafos: [
+          { tipo: 'normal', texto: 'O sol esquentou e Tatuí lembrou que o medo não enche cantil.' },
+          { tipo: 'normal', texto: 'Devagarzinho... um olho apareceu, depois as patinhas frontais.' }
+        ]
+      },
+      {
+        num: 12,
+        ato: 'ATO II • O PRIMEIRO PASSO',
+        imgBase: 'imagens/pagina-12',
+        audio: 'audios/pagina-12.mp3',
+        ladoImg: 'DIR',
+        rodapeEsq: 'A Caminhada Começa',
+        hint: '🐾 Toque para dar o primeiro passo',
+        som: 'brilho',
+        paragrafos: [
+          { tipo: 'normal', texto: 'Tatuí abriu o casco e deu o primeiro passo!' },
+          { tipo: 'dialogo', texto: '— Só quem abre o casco consegue caminhar! — disse ele, entrando na mata.' }
+        ]
+      },
+      {
+        num: 13,
+        ato: 'ATO II • OS SINAIS NAS ÁRVORES',
+        imgBase: 'imagens/pagina-13',
+        audio: 'audios/pagina-13.mp3',
+        ladoImg: 'ESQ',
+        rodapeEsq: 'Descobrindo a Trilha',
+        hint: '🍓 Toque nas pegadas e frutinhas',
+        som: 'brilho',
+        paragrafos: [
+          { tipo: 'normal', texto: 'A mata era escura, mas não era má.' },
+          { tipo: 'normal', texto: 'Logo ali, Tatuí achou pegadas de Pipa e frutinhas deixadas por Zé Quati.' }
+        ]
+      },
+      {
+        num: 14,
+        ato: 'ATO II • OS SINAIS NAS ÁRVORES',
+        imgBase: 'imagens/pagina-14',
+        audio: 'audios/pagina-14.mp3',
+        ladoImg: 'DIR',
+        rodapeEsq: 'O Primeiro Sinal na Árvore',
+        hint: '✨ Toque na árvore para acender a seiva',
+        som: 'seiva',
+        tipo: 'SEIVA',
+        intro: 'Com seu graveto molhado na seiva dourada, Tatuí gravou na árvore:',
+        seiva: '✨ “O medo gosta de te enrolar; a coragem começa no primeiro passo.” ✨'
+      },
+      {
+        num: 15,
+        ato: 'ATO II • A MATA ILUMINADA',
+        imgBase: 'imagens/pagina-15',
+        audio: 'audios/pagina-15.mp3',
+        ladoImg: 'ESQ',
+        rodapeEsq: 'O Segundo Sinal na Trilha',
+        hint: '✨ Toque na luz entre as árvores',
+        som: 'seiva',
+        tipo: 'SEIVA',
+        intro: 'A mata foi ficando clara e cheia de passarinhos. Tatuí gravou outro sinal:',
+        seiva: '✨ “Deixar o leito antigo não é perder a história — é encontrar novas águas.” ✨'
+      },
+      {
+        num: 16,
+        ato: 'ATO II • O BARULHO DA ÁGUA NOVA',
+        imgBase: 'imagens/pagina-16',
+        audio: 'audios/pagina-16.mp3',
+        ladoImg: 'DIR',
+        rodapeEsq: 'O Barulho da Água Nova',
+        hint: '💦 Toque para ouvir: Tchibum!',
+        som: 'tchibum',
+        paragrafos: [
+          { tipo: 'normal', texto: 'Luzes douradas brilhavam entre as árvores.' },
+          { tipo: 'normal', texto: 'De repente, Tatuí ouviu à frente um barulho forte e gostoso: Tchibum!' }
+        ]
+      },
+      {
+        num: 17,
+        ato: 'ATO III • O VALE DAS CACHOEIRAS',
+        imgBase: 'imagens/pagina-17',
+        audio: 'audios/pagina-17.mp3',
+        ladoImg: 'ESQ',
+        rodapeEsq: 'O Vale das Cachoeiras',
+        hint: '🌈 Toque na cachoeira',
+        som: 'rio',
+        paragrafos: [
+          { tipo: 'normal', texto: 'Tatuí saiu da mata e seus olhos brilharam!' },
+          { tipo: 'normal', texto: 'Era o Vale das Cachoeiras! O Rio Cristal estava lá, maior, puro e cheio de vida.' }
+        ]
+      },
+      {
+        num: 18,
+        ato: 'ATO III • O REENCONTRO',
+        imgBase: 'imagens/pagina-18',
+        audio: 'audios/pagina-18.mp3',
+        ladoImg: 'DIR',
+        rodapeEsq: 'A Alegria do Reencontro',
+        hint: '🤗 Toque para celebrar com os amigos',
+        som: 'brilho',
+        paragrafos: [
+          { tipo: 'normal', texto: 'Pipa dava piruetas e Zé Quati bebia água fresca.' },
+          { tipo: 'dialogo', texto: '— Você conseguiu, Tatuí! — comemorou Pipa, dando um abraço apertado.' }
+        ]
+      },
+      {
+        num: 19,
+        ato: 'ATO III • GESTO DE GENEROSIDADE',
+        imgBase: 'imagens/pagina-19',
+        audio: 'audios/pagina-19.mp3',
+        ladoImg: 'ESQ',
+        rodapeEsq: 'A Lembrança de Seu Bento',
+        hint: '💧 Toque para encher o cantil',
+        som: 'rio',
+        paragrafos: [
+          { tipo: 'normal', texto: 'Tatuí bebeu da água nova até se fartar, mas lembrou de Seu Bento no leito seco.' },
+          { tipo: 'normal', texto: 'Encheu um pequeno cantil de cabaça com água cristalina.' }
+        ]
+      },
+      {
+        num: 20,
+        ato: 'ATO III • O RETORNO PELA TRILHA',
+        imgBase: 'imagens/pagina-20',
+        audio: 'audios/pagina-20.mp3',
+        ladoImg: 'DIR',
+        rodapeEsq: 'O Retorno pela Trilha Iluminada',
+        hint: '✨ Toque nas marcas de seiva',
+        som: 'seiva',
+        paragrafos: [
+          { tipo: 'dialogo', texto: '— Vou levar um pouco de água nova e mostrar o caminho com as marcas de seiva! — disse Tatuí, voltando pela trilha.' }
+        ]
+      },
+      {
+        num: 21,
+        ato: 'ATO III • O CONVITE ABERTO',
+        imgBase: 'imagens/pagina-21',
+        audio: 'audios/pagina-21.mp3',
+        ladoImg: 'ESQ',
+        rodapeEsq: 'O Reencontro na Margem Seca',
+        hint: '💧 Toque para entregar a água fresca',
+        som: 'brilho',
+        paragrafos: [
+          { tipo: 'normal', texto: 'Na borda da mata, Tatuí entregou a água fresca para Seu Bento:' },
+          { tipo: 'dialogo', texto: '— A água não acabou. Ela só mudou de caminho!' }
+        ]
+      },
+      {
+        num: 22,
+        ato: 'ATO III • A REFLEXÃO DE SEU BENTO',
+        imgBase: 'imagens/pagina-22',
+        audio: 'audios/pagina-22.mp3',
+        ladoImg: 'DIR',
+        rodapeEsq: 'A Reflexão de Seu Bento',
+        hint: '✨ Toque na trilha iluminada',
+        som: 'seiva',
+        paragrafos: [
+          { tipo: 'dialogo', texto: '— A trilha está marcada com luz para quando você quiser vir.' },
+          { tipo: 'normal', texto: 'Seu Bento bebeu a água, olhou a trilha iluminada e pensou em dar o primeiro passo.' }
+        ]
+      },
+      {
+        num: 23,
+        ato: 'ENCERRAMENTO',
+        imgBase: 'imagens/pagina-23',
+        audio: 'audios/pagina-23.mp3',
+        ladoImg: 'ESQ',
+        rodapeEsq: 'A Lição do Tatuí',
+        hint: '🐾 Toque no Tatuí corajoso',
+        som: 'brilho',
+        paragrafos: [
+          { tipo: 'normal', texto: 'E assim, Tatuí aprendeu que o casco serve para proteger, mas são as patas que nos levam a novos lugares.' }
+        ]
+      },
+      {
+        num: 24,
+        ato: 'ENCERRAMENTO',
+        imgBase: 'imagens/pagina-24',
+        audio: 'audios/pagina-24.mp3',
+        ladoImg: 'DIR',
+        rodapeEsq: 'Fim da História',
+        hint: '🌟 Toque para celebrar o final!',
+        som: 'seiva',
+        tipo: 'FINAL',
+        paragrafos: [
+          { tipo: 'normal', texto: 'Quando algo mudar ao seu redor, lembre-se do Tatuí:' },
+          { tipo: 'destaque', texto: 'desenrole o casco e dê o primeiro passo!' }
+        ]
+      }
+    ];
+
+    let indiceAtual = 0;
+    let imagemToken = 0;
+    let playerMp3 = null;
+    let narracaoToken = 0;
+    let narrando = false;
+    let leituraContinua = false;
+    let somAmbienteAtivo = false;
+    let audioCtx = null;
+    let ambientNodes = null;
+
+    const bookSpread = document.getElementById('bookSpread');
+    const pageImage = document.getElementById('pageImage');
+    const imgFallback = document.getElementById('imgFallback');
+    const expectedPath = document.getElementById('expectedPath');
+    const tapHint = document.getElementById('tapHint');
+    const atoTag = document.getElementById('atoTag');
+    const storyContent = document.getElementById('storyContent');
+    const footerLeft = document.getElementById('footerLeft');
+    const footerRight = document.getElementById('footerRight');
+    const progressFill = document.getElementById('progressFill');
+    const progressLabel = document.getElementById('progressLabel');
+    const btnPrev = document.getElementById('btnPrev');
+    const btnNext = document.getElementById('btnNext');
+    const btnAudio = document.getElementById('btnAudio');
+    const btnAutoPlay = document.getElementById('btnAutoPlay');
+    const btnCase = document.getElementById('btnCase');
+    const btnAmbient = document.getElementById('btnAmbient');
+
+    function carregarImagemComDeteccao(imgBase) {
+      const token = ++imagemToken;
+      const extEmCache = cacheExtensoes[imgBase];
+      const listaTentativas = extEmCache
+        ? [extEmCache, ...EXTENSOES_IMAGEM.filter(ext => ext !== extEmCache)]
+        : [...EXTENSOES_IMAGEM];
+
+      let tentativaAtual = 0;
+
+      function tentarProxima() {
+        if (token !== imagemToken) return;
+
+        if (tentativaAtual >= listaTentativas.length) {
+          pageImage.style.display = 'none';
+          expectedPath.textContent = `${imgBase}.jpg (ou .jpeg / .png / .webp)`;
+          imgFallback.style.display = 'flex';
+          return;
+        }
+
+        const ext = listaTentativas[tentativaAtual++];
+        const caminho = `${imgBase}.${ext}`;
+        expectedPath.textContent = caminho;
+
+        const probe = new Image();
+        probe.onload = () => {
+          if (token !== imagemToken) return;
+          cacheExtensoes[imgBase] = ext;
+          pageImage.src = caminho;
+          imgFallback.style.display = 'none';
+          pageImage.style.display = 'block';
+        };
+        probe.onerror = () => {
+          if (token !== imagemToken) return;
+          tentarProxima();
+        };
+        probe.src = caminho;
+      }
+
+      tentarProxima();
+    }
+
+    function renderizarPagina(novoIndice, autoTocar = false) {
+      pararAudio();
+      indiceAtual = Math.max(0, Math.min(LIVRO.length - 1, novoIndice));
+      const pg = LIVRO[indiceAtual];
+
+      bookSpread.classList.add('flip-anim');
+      setTimeout(() => bookSpread.classList.remove('flip-anim'), 200);
+
+      if (pg.ladoImg === 'DIR') {
+        bookSpread.classList.add('img-right');
+      } else {
+        bookSpread.classList.remove('img-right');
+      }
+
+      carregarImagemComDeteccao(pg.imgBase);
+
+      tapHint.textContent = pg.hint || '✨ Toque na imagem';
+      atoTag.textContent = pg.ato;
+      storyContent.innerHTML = '';
+
+      if (pg.tipo === 'CAPA') {
+        storyContent.innerHTML = `
+          <div class="cover-box">
+            <span class="cover-kicker">LIVRO INFANTIL ILUSTRADO</span>
+            <h1 class="cover-title">${pg.titulo}</h1>
+            <p class="cover-sub">${pg.subtitulo}</p>
+            <button type="button" class="btn-start" onclick="iniciarLeitura()">📖 Começar a História</button>
+          </div>
+        `;
+      } else if (pg.tipo === 'SEIVA') {
+        const pIntro = document.createElement('p');
+        pIntro.className = 'story-text';
+        pIntro.textContent = pg.intro;
+
+        const placa = document.createElement('div');
+        placa.className = 'seiva-card';
+        placa.setAttribute('role', 'button');
+        placa.setAttribute('tabindex', '0');
+        placa.textContent = pg.seiva;
+        placa.onclick = (e) => {
+          tocarEfeitoSonoro('seiva');
+          criarParticulas(e.clientX, e.clientY, placa);
+        };
+        placa.onkeydown = (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            tocarEfeitoSonoro('seiva');
+            criarParticulas(0, 0, placa);
+          }
+        };
+
+        storyContent.appendChild(pIntro);
+        storyContent.appendChild(placa);
+      } else {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'story-text';
+        if (pg.tipo === 'FINAL') {
+          wrapper.style.textAlign = 'center';
+        }
+
+        pg.paragrafos.forEach(item => {
+          const p = document.createElement('p');
+          p.textContent = item.texto;
+          if (item.tipo === 'dialogo') {
+            p.className = 'story-dialogue';
+          } else if (item.tipo === 'destaque') {
+            p.style.color = 'var(--green-dark)';
+            p.style.fontFamily = "'Fredoka', sans-serif";
+            p.style.fontSize = '1.65rem';
+            p.style.marginTop = '18px';
+          }
+          wrapper.appendChild(p);
+        });
+
+        if (pg.tipo === 'FINAL') {
+          const fimBadge = document.createElement('div');
+          fimBadge.style.marginTop = '22px';
+          fimBadge.innerHTML = `
+            <span style="display:inline-block; background:var(--amber-bg); color:var(--amber-dark); border:2px solid var(--amber-border); padding:6px 22px; border-radius:999px; font-family:'Fredoka',sans-serif; font-size:1.3rem;">FIM</span>
+            <div style="margin-top:14px;">
+              <button type="button" class="btn-tool" onclick="renderizarPagina(0)">🔄 Ler Novamente</button>
+            </div>
+          `;
+          wrapper.appendChild(fimBadge);
+        }
+
+        storyContent.appendChild(wrapper);
+      }
+
+      footerLeft.textContent = pg.rodapeEsq;
+      footerRight.textContent = pg.num === 0 ? 'Capa' : `Página ${pg.num} de 24`;
+
+      const pct = Math.round((pg.num / 24) * 100);
+      progressFill.style.width = `${pct}%`;
+      progressLabel.textContent = pg.num === 0 ? 'Capa • 0 de 24' : `Página ${pg.num} de 24 (${pct}%)`;
+
+      btnPrev.disabled = indiceAtual === 0;
+      btnNext.disabled = indiceAtual === LIVRO.length - 1;
+
+      if (autoTocar || leituraContinua) {
+        tocarNarracao();
+      }
+    }
+
+    function iniciarLeitura() {
+      leituraContinua = true;
+      atualizarBotaoContinuo();
+      renderizarPagina(1, true);
+    }
+
+    function mudarPagina(delta) {
+      const destino = indiceAtual + delta;
+      if (destino >= 0 && destino < LIVRO.length) {
+        renderizarPagina(destino, leituraContinua);
+      }
+    }
+
+    function toggleAudio() {
+      if (narrando) {
+        pararAudio();
+      } else {
+        tocarNarracao();
+      }
+    }
+
+    function tocarNarracao() {
+      pararAudio();
+      const token = ++narracaoToken;
+      const pg = LIVRO[indiceAtual];
+      narrando = true;
+      btnAudio.classList.add('audio-playing');
+      btnAudio.textContent = '⏸️ Pausar Voz';
+
+      const audio = new Audio(pg.audio);
+      playerMp3 = audio;
+      audio.onended = () => {
+        if (token === narracaoToken) aoTerminarNarracao();
+      };
+
+      audio.play().catch(() => {
+        if (token !== narracaoToken) return;
+        playerMp3 = null;
+        falarFallbackNavegador(pg, token);
+      });
+    }
+
+    function falarFallbackNavegador(pg, token) {
+      if (!('speechSynthesis' in window)) {
+        pararAudio();
+        return;
+      }
+      window.speechSynthesis.cancel();
+      let textoFala = '';
+      if (pg.tipo === 'CAPA') {
+        textoFala = `${pg.titulo}. ${pg.subtitulo}`;
+      } else if (pg.tipo === 'SEIVA') {
+        textoFala = `${pg.intro} ${pg.seiva.replace(/✨/g, '')}`;
+      } else {
+        textoFala = pg.paragrafos.map(p => p.texto).join(' ');
+      }
+
+      const utter = new SpeechSynthesisUtterance(textoFala);
+      utter.lang = 'pt-BR';
+      utter.rate = 0.94;
+      utter.onend = () => {
+        if (token === narracaoToken) aoTerminarNarracao();
+      };
+      utter.onerror = () => {
+        if (token === narracaoToken) pararAudio();
+      };
+      window.speechSynthesis.speak(utter);
+    }
+
+    function aoTerminarNarracao() {
+      pararAudio();
+      if (leituraContinua && indiceAtual < LIVRO.length - 1) {
+        const proximo = indiceAtual + 1;
+        setTimeout(() => {
+          if (leituraContinua && indiceAtual === proximo - 1) {
+            renderizarPagina(proximo, true);
+          }
+        }, 750);
+      }
+    }
+
+    function pararAudio() {
+      narracaoToken++;
+      narrando = false;
+      btnAudio.classList.remove('audio-playing');
+      btnAudio.textContent = '🔊 Ouvir Página';
+      if (playerMp3) {
+        playerMp3.onended = null;
+        playerMp3.onerror = null;
+        playerMp3.pause();
+        playerMp3.currentTime = 0;
+        playerMp3 = null;
+      }
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function toggleAutoPlay() {
+      leituraContinua = !leituraContinua;
+      atualizarBotaoContinuo();
+      if (leituraContinua && !narrando) {
+        tocarNarracao();
+      }
+    }
+
+    function atualizarBotaoContinuo() {
+      btnAutoPlay.classList.toggle('active', leituraContinua);
+      btnAutoPlay.textContent = leituraContinua
+        ? '⏩ Leitura Contínua: ON'
+        : '⏩ Leitura Contínua: OFF';
+    }
+
+    function toggleUppercase() {
+      const ativo = document.body.classList.toggle('uppercase-mode');
+      btnCase.classList.toggle('active', ativo);
+    }
+
+    function getAudioContext() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function handleArtInteraction(event) {
+      const pg = LIVRO[indiceAtual];
+      tocarEfeitoSonoro(pg.som || 'seiva');
+      criarParticulas(event.clientX, event.clientY, event.currentTarget);
+    }
+
+    function criarParticulas(x, y, fallbackEl = null) {
+      let originX = x;
+      let originY = y;
+
+      if ((!originX && !originY) && fallbackEl) {
+        const rect = fallbackEl.getBoundingClientRect();
+        originX = rect.left + rect.width / 2;
+        originY = rect.top + rect.height / 2;
+      }
+
+      for (let i = 0; i < 12; i++) {
+        const dot = document.createElement('span');
+        dot.className = 'sparkle';
+        const angulo = (Math.PI * 2 * i) / 12;
+        const dist = 35 + Math.random() * 55;
+        dot.style.left = `${originX}px`;
+        dot.style.top = `${originY}px`;
+        dot.style.setProperty('--dx', `${Math.cos(angulo) * dist}px`);
+        dot.style.setProperty('--dy', `${Math.sin(angulo) * dist - 20}px`);
+        document.body.appendChild(dot);
+        setTimeout(() => dot.remove(), 1350);
+      }
+    }
+
+    function tocarEfeitoSonoro(tipo) {
+      try {
+        const ctx = getAudioContext();
+        const now = ctx.currentTime;
+
+        if (tipo === 'nhoque') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(340, now);
+          osc.frequency.exponentialRampToValueAtTime(110, now + 0.18);
+          gain.gain.setValueAtTime(0.28, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+          osc.connect(gain).connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.21);
+        } else if (tipo === 'tchibum' || tipo === 'rio') {
+          const bufferSize = Math.floor(ctx.sampleRate * 0.6);
+          const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = Math.random() * 2 - 1;
+          }
+          const noise = ctx.createBufferSource();
+          noise.buffer = buffer;
+
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(tipo === 'tchibum' ? 620 : 420, now);
+          filter.Q.value = 1.4;
+
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(0.01, now);
+          gain.gain.linearRampToValueAtTime(0.22, now + 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.005, now + 0.58);
+
+          noise.connect(filter).connect(gain).connect(ctx.destination);
+          noise.start(now);
+        } else if (tipo === 'vento') {
+          const bufferSize = Math.floor(ctx.sampleRate * 0.8);
+          const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+          const noise = ctx.createBufferSource();
+          noise.buffer = buffer;
+
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(320, now);
+
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(0.01, now);
+          gain.gain.linearRampToValueAtTime(0.16, now + 0.25);
+          gain.gain.exponentialRampToValueAtTime(0.005, now + 0.78);
+
+          noise.connect(filter).connect(gain).connect(ctx.destination);
+          noise.start(now);
+        } else {
+          const notas = [523.25, 659.25, 783.99, 1046.5];
+          notas.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            const t = now + idx * 0.07;
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.14, t);
+            gain.gain.exponentialRampToValueAtTime(0.004, t + 0.45);
+            osc.connect(gain).connect(ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.46);
+          });
+        }
+      } catch (e) {}
+    }
+
+    function toggleAmbient() {
+      somAmbienteAtivo = !somAmbienteAtivo;
+      btnAmbient.classList.toggle('active', somAmbienteAtivo);
+      btnAmbient.textContent = somAmbienteAtivo ? '🌿 Som da Mata: ON' : '🌿 Som da Mata: OFF';
+
+      if (somAmbienteAtivo) {
+        const ctx = getAudioContext();
+        const bufferSize = Math.floor(ctx.sampleRate * 3);
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * 0.4;
+        }
+        const source = ctx.createBufferSource();
+        source.buffer = buffer;
+        source.loop = true;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 340;
+
+        const gain = ctx.createGain();
+        gain.gain.value = 0.055;
+
+        source.connect(filter).connect(gain).connect(ctx.destination);
+        source.start();
+        ambientNodes = { source, gain };
+      } else if (ambientNodes) {
+        ambientNodes.source.stop();
+        ambientNodes = null;
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') mudarPagina(1);
+      if (e.key === 'ArrowLeft') mudarPagina(-1);
+      if (e.key === ' ') {
+        e.preventDefault();
+        toggleAudio();
+      }
+    });
+
+    let touchStartX = 0;
+    bookSpread.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    bookSpread.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].screenX - touchStartX;
+      if (dx < -45) mudarPagina(1);
+      if (dx > 45) mudarPagina(-1);
+    }, { passive: true });
+
+    renderizarPagina(0);
+  </script>
+</body>
+</html>
